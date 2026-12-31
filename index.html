@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050914">
+<title>2027 • Dubai New Year Celebration</title>
+<style>
+:root{--gold:#f1d28a;--gold2:#b98235;--cream:#fff9e9}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:var(--cream);font-family:Arial,Helvetica,sans-serif}
+body{background:radial-gradient(ellipse at 50% 42%,#1b2945 0%,#0a1224 42%,#02050c 100%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,#02050caa 100%)}
+.stage{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3vw}
+.topline{font-size:clamp(12px,1.25vw,21px);letter-spacing:.55em;text-transform:uppercase;color:var(--gold);font-weight:600;text-shadow:0 0 22px #e9c77955}
+.year{font-family:Georgia,'Times New Roman',serif;font-size:clamp(100px,21vw,350px);font-weight:bold;line-height:.82;letter-spacing:-.065em;margin:2vh 0 1vh;color:transparent;background:linear-gradient(180deg,#fffce9 0%,#f2d48e 35%,#c18a3c 72%,#79501e 100%);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 14px 25px #0009);position:relative}
+.tagline{font-family:Georgia,serif;font-size:clamp(17px,2vw,32px);letter-spacing:.3em;color:#e8dfcb;text-transform:uppercase;margin:2vh 0 4vh}
+.clock{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.8vw,30px);font-variant-numeric:tabular-nums}
+.unit{min-width:clamp(58px,9vw,150px)}
+.number{font-size:clamp(38px,7vw,112px);font-weight:200;line-height:1;color:#fff9e9;text-shadow:0 0 28px #d5b36b33}
+.unit-label{font-size:clamp(9px,.9vw,15px);letter-spacing:.34em;color:#b8bdc8;margin-top:13px}
+.colon{font-size:clamp(30px,5vw,75px);color:var(--gold);font-weight:200;transform:translateY(-10px)}
+.foot{position:absolute;bottom:4vh;font-size:clamp(9px,.85vw,14px);letter-spacing:.35em;text-transform:uppercase;color:#9ba5b8}
+.controls{position:fixed;z-index:5;right:20px;top:18px;display:flex;gap:9px;align-items:center}
+.ctrl{border:1px solid #d7b66c66;background:#0a1324cc;color:#f4dfad;padding:10px 14px;border-radius:30px;font-size:12px;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(8px)}
+.ctrl:hover{background:#1a2944}
+.hint{position:fixed;z-index:5;left:20px;top:22px;color:#8792a6;font-size:11px;letter-spacing:.12em}
+#finale{display:none;position:fixed;z-index:4;inset:0;align-items:center;justify-content:center;flex-direction:column;background:#02040bd9;backdrop-filter:blur(2px);text-align:center}
+#finale.show{display:flex}
+#finale .happy{font-family:Georgia,serif;font-size:clamp(55px,12vw,190px);font-weight:bold;line-height:1;color:transparent;background:linear-gradient(#fff9df,#e8c16e,#a56b26);background-clip:text;-webkit-background-clip:text;text-shadow:0 12px 50px #dcae4d22}
+#finale .welcome{font-size:clamp(16px,2vw,32px);letter-spacing:.42em;color:#fff2ce;margin-top:4vh}
+#finale .yearfinal{font-family:Georgia,serif;font-size:clamp(45px,7vw,110px);color:#eac77d;margin-top:2vh}
+body.last10 .clock .number{color:#f8d98e;text-shadow:0 0 35px #e9b94d99}
+body.last10 .year{animation:pulse .9s infinite alternate}
+@keyframes pulse{from{filter:drop-shadow(0 0 10px #e7c16b33)}to{filter:drop-shadow(0 0 38px #e7c16bbb)}}
+@media(max-aspect-ratio:1/1){.year{font-size:28vw}.clock{gap:1vw}.unit{min-width:19vw}.tagline{letter-spacing:.14em}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="vignette"></div>
+<div class="hint">YOUR LOCAL TIME · AUTOMATIC TIME ZONE</div>
+<div class="controls">
+  <button class="ctrl" id="sound">♫ ENABLE COUNTDOWN SFX</button>
+  <button class="ctrl" id="full">⛶ FULLSCREEN</button>
+</div>
+<main class="stage" id="stage">
+  <div class="topline">WHEREVER YOU ARE · WORLDWIDE</div>
+  <div class="year">2027</div>
+  <div class="tagline">One world. One moment. A new beginning.</div>
+  <div class="clock" id="clock">
+    <div class="unit"><div class="number" id="days">00</div><div class="unit-label">DAYS</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="number" id="hours">00</div><div class="unit-label">HOURS</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="number" id="minutes">00</div><div class="unit-label">MINUTES</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="number" id="seconds">00</div><div class="unit-label">SECONDS</div></div>
+  </div>
+  <div class="foot">Celebrating together · wherever you are</div>
+</main>
+<section id="finale">
+  <div class="happy">HAPPY<br>NEW YEAR!</div>
+  <div class="welcome">WELCOME TO</div>
+  <div class="yearfinal">2027</div>
+</section>
+<script>
+const target=new Date(2027,0,1,0,0,0,0).getTime();
+const $=id=>document.getElementById(id);
+let audio=null,soundOn=false,lastSecond=null,finalStarted=false;
+function update(){
+ const now=Date.now(),left=Math.max(0,target-now),s=Math.floor(left/1000);
+ const v=[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,s%60];
+ ['days','hours','minutes','seconds'].forEach((id,i)=>$(id).textContent=String(v[i]).padStart(2,'0'));
+ document.body.classList.toggle('last10',left<=10000&&left>0);
+ if(left<=10000&&left>0&&s!==lastSecond){lastSecond=s;if(soundOn){tone(s===10?660: s===1?1046:820,.16,s===1?'.12':'.07');} if(s<=10)flashBurst(innerWidth/2,innerHeight*.48,1.2);}
+ if(left<=0&&!finalStarted){finalStarted=true;$('finale').classList.add('show');document.body.classList.remove('last10');celebrate();if(soundOn)fanfare();}
+}
+function initAudio(){if(audio)return;const AC=window.AudioContext||window.webkitAudioContext;audio=new AC();}
+function tone(freq,dur,gain=.07){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(Number(gain),audio.currentTime+.025);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur+.03);}
+$('sound').onclick=()=>{initAudio();audio.resume();soundOn=!soundOn;$('sound').textContent=soundOn?'♫ SOUND ON':'♫ ENABLE COUNTDOWN SFX';if(soundOn)music();};
+$('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f')$('full').click();if(e.key.toLowerCase()==='m')$('sound').click();});
+update();setInterval(update,100);
+const canvas=$('sky'),ctx=canvas.getContext('2d');let particles=[],stars=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);stars=Array.from({length:Math.floor(innerWidth*innerHeight/10500)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.3+.2,a:Math.random()*.7+.15}));}
+addEventListener('resize',resize);resize();
+function burst(x,y,power=1){const colors=['#f3d58e','#fff4d0','#c88d3e','#9eb8e8','#ffffff'];for(let i=0;i<105*power;i++){const a=Math.random()*Math.PI*2,sp=(1.2+Math.random()*5.2)*power;particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:65+Math.random()*55,max:120,color:colors[Math.floor(Math.random()*colors.length)],r:Math.random()*2+1})}}
+function flashBurst(x,y,p){burst(x,y,p)}
+function celebrate(){for(let i=0;i<18;i++)setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.68,1.25),i*260)}
+let lastAuto=0;
+function frame(t){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){ctx.globalAlpha=s.a*(.75+.25*Math.sin(t/800+s.x));ctx.fillStyle='#fff4d7';ctx.fillRect(s.x,s.y,s.r,s.r)}
+if(finalStarted&&t-lastAuto>620){burst(Math.random()*innerWidth,Math.random()*innerHeight*.7,1.15);lastAuto=t}
+particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.026;p.vx*=.991;p.life--;ctx.globalAlpha=Math.max(0,p.life/45);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body></html>
