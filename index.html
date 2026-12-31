@@ -41,6 +41,7 @@ body.last10 .year{animation:pulse .9s infinite alternate}
 <canvas id="sky"></canvas><div class="vignette"></div>
 <div class="hint">YOUR LOCAL TIME · AUTOMATIC TIME ZONE</div>
 <div class="controls">
+  <button class="ctrl" id="music">♪ MUSIC OFF</button>
   <button class="ctrl" id="sound">♫ ENABLE COUNTDOWN SFX</button>
   <button class="ctrl" id="full">⛶ FULLSCREEN</button>
 </div>
@@ -67,7 +68,7 @@ body.last10 .year{animation:pulse .9s infinite alternate}
 <script>
 const target=new Date(2027,0,1,0,0,0,0).getTime();
 const $=id=>document.getElementById(id);
-let audio=null,soundOn=false,lastSecond=null,finalStarted=false;
+let audio=null,soundOn=false,musicOn=false,musicTimer=null,lastSecond=null,finalStarted=false;
 function update(){
  const now=Date.now(),left=Math.max(0,target-now),s=Math.floor(left/1000);
  const v=[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,s%60];
@@ -78,7 +79,40 @@ function update(){
 }
 function initAudio(){if(audio)return;const AC=window.AudioContext||window.webkitAudioContext;audio=new AC();}
 function tone(freq,dur,gain=.07){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(Number(gain),audio.currentTime+.025);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur+.03);}
-$('sound').onclick=()=>{initAudio();audio.resume();soundOn=!soundOn;$('sound').textContent=soundOn?'♫ SOUND ON':'♫ ENABLE COUNTDOWN SFX';if(soundOn)music();};
+$('sound').onclick=()=>{initAudio();audio.resume();soundOn=!soundOn;$('sound').textContent=soundOn?'♫ COUNTDOWN SFX ON':'♫ ENABLE COUNTDOWN SFX';};
+function ambientPhrase(){
+ if(!musicOn||!audio)return;
+ const chords=[[130.81,164.81,196.00,261.63],[110.00,130.81,164.81,220.00],[87.31,110.00,130.81,174.61],[98.00,123.47,146.83,196.00]];
+ const melody=[523.25,659.25,587.33,493.88,440,523.25,392,440];
+ const phrase=Math.floor(Date.now()/12000),chord=chords[phrase%chords.length];
+ function note(freq,delay,duration,level,wave='sine'){
+  const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+  osc.type=wave;osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=1250;
+  const t=audio.currentTime+delay;
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level,t+1.1);
+  gain.gain.setValueAtTime(level,t+Math.max(1.2,duration-1.4));
+  gain.gain.linearRampToValueAtTime(0,t+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);
+  osc.start(t);osc.stop(t+duration+.05);
+ }
+ chord.forEach(f=>note(f,0,11,.009));
+ for(let i=0;i<4;i++)note(melody[(phrase*4+i)%melody.length],i*2.6,3,.014);
+ musicTimer=setTimeout(ambientPhrase,10500);
+}
+function stopAmbient(){
+ musicOn=false;
+ if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
+ if($('music'))$('music').textContent='♪ MUSIC OFF';
+}
+$('music').onclick=()=>{
+ initAudio();audio.resume();
+ musicOn=!musicOn;
+ $('music').textContent=musicOn?'♪ MUSIC ON':'♪ MUSIC OFF';
+ if(musicOn)ambientPhrase();
+ else stopAmbient();
+};
+window.addEventListener('pagehide',stopAmbient);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAmbient();});
 $('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f')$('full').click();if(e.key.toLowerCase()==='m')$('sound').click();});
 update();setInterval(update,100);
