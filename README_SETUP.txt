@@ -25,3 +25,14 @@ Open `index.html` in Chrome or Edge. The countdown uses the computer's local tim
 6. Check the preview and audio before going LIVE.
 
 Important: each website visitor sees a countdown to their own local midnight. A single TikTok broadcast is one shared video feed, so viewers see the streamer's countdown/time zone, not a different timer per viewer.
+
+
+## Background music
+The page includes the selected “Golden Hour Gala” background track, prepared as a 60-second seamless loop.
+Browsers require a user click before audio can start: click **MUSIC OFF** to turn it on.
+Click **MUSIC ON** to stop it. It also stops when the page is hidden or closed.
+
+
+Music asset: assets/golden-hour-gala-60s-loop.wav. Keep the assets folder when publishing.
+
+Music direction update: boutique five-star hotel lobby lounge — relaxed cocktail-jazz piano, warm bass and subtle vibraphone, with restrained ambience (not cathedral/orchestral).
